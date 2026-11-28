@@ -123,6 +123,9 @@ function fed_save_profile_post( $request, $action = '', $post_id = '' ) {
 		/**
 		 * Now we are free to insert the row
 		 */
+		if ( empty( $request['id'] ) ) {
+			unset( $request['id'] );
+		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$status = $wpdb->insert(
 			$table_name,

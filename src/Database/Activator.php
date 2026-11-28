@@ -126,25 +126,8 @@ class Activator {
 		) $charset_collate;";
 		dbDelta( $sql_menu_meta );
 
-		// Post Table
-		$sql_post = "CREATE TABLE `$post_table` (
-			id BIGINT(20) NOT NULL AUTO_INCREMENT,
-			post_type VARCHAR(255) NULL,
-			label VARCHAR(255) NULL,
-			input_meta VARCHAR(255) NULL,
-			input_type VARCHAR(255) NULL,
-			input_order INT(10) NULL,
-			placeholder VARCHAR(255) NULL,
-			class_name VARCHAR(255) NULL,
-			id_name VARCHAR(255) NULL,
-			options LONGTEXT NULL,
-			extra LONGTEXT NULL,
-			is_required VARCHAR(255) NULL,
-			status VARCHAR(255) NULL,
-			PRIMARY KEY  (id),
-			KEY post_meta (post_type, input_meta)
-		) $charset_collate;";
-		dbDelta( $sql_post );
+		// Post Table (harmonized)
+		dbDelta( \FED\Database\Migrations\CreateFedPostTable::getSchemaSql() );
 
 		// Payment Table
 		$sql_payment = "CREATE TABLE `$payment_table` (

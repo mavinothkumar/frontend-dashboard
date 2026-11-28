@@ -612,9 +612,11 @@ function fed_process_user_profile( $row, $action, $update = 'no' ) {
 		'input_type'     => isset( $row['input_type'] ) ? sanitize_text_field( $row['input_type'] ) : '',
 		'input_meta'     => isset( $row['input_meta'] ) ? sanitize_text_field( $row['input_meta'] ) : '',
 
-		'user_role'      => ( isset( $row['user_role'] ) && ! empty( $row['user_role'] ) ) ? ( is_string(
-			$row['user_role']
-		) ) ? unserialize( $row['user_role'] ) : serialize( array_keys( $row['user_role'] ) ) : array(),
+		'user_role'      => ! empty( $row['user_role'] )
+			? ( is_string( $row['user_role'] )
+				? ( 'yes' === $update ? $row['user_role'] : maybe_unserialize( $row['user_role'] ) )
+				: ( 'yes' === $update ? serialize( array_keys( (array) $row['user_role'] ) ) : array_keys( (array) $row['user_role'] ) ) )
+			: ( 'yes' === $update ? serialize( array() ) : array() ),
 	);
 
 	$field_width = '100';

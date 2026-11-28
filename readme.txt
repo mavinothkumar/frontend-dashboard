@@ -5,7 +5,7 @@ Donate link: https://www.paypal.com/paypalme2/buffercode
 Requires at least: 6.1
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 3.8.0
+Stable tag: 3.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -149,6 +149,11 @@ For more documentation and FAQs, visit [https://faq.frontenddashboard.com](https
 
 
 == Changelog ==
+
+= 3.8.1 (2026-11-28) =
+* Fix: Post Fields Database Schema Harmonization: Added missing legacy and builder columns (`label_name`, `input_step`, `input_min`, `input_max`, `input_row`, `is_tooltip`, `tooltip_title`, `tooltip_body`, `input_value`, `user_role`, `input_location`, `extended`) to `fed_post` in `CreateFedPostTable` and `Activator::migrate_tables()`, resolving the "Sorry, Something went wrong in storing values in DB" error when creating or saving custom post fields on v3.x installations.
+* Fix: Automatic Non-Destructive Schema Upgrade: Added `HarmonizeFedPostTable` migration (`2026_11_28_000009_harmonize_fed_post_table`) so existing v3.x sites automatically receive the missing `fed_post` columns via `dbDelta()` without losing any existing dashboard menus, profile fields, or plugin settings.
+* Fix: Empty Role Serialization & Insert ID Handling: Ensured `fed_process_user_profile()` serializes empty `user_role` arrays safely when saving to the database and unset empty `id` values before `$wpdb->insert()` in `fed_save_profile_post()`.
 
 = 3.8.0 (2026-11-28) =
 * Feature: 1-Click Field Cloning (Duplicate): Instantly duplicate any User Profile or Post Field with 100% of its settings, validation rules, smart tags, choices, column span width, and role permissions under an auto-generated schema-safe unique meta key.
@@ -384,6 +389,9 @@ More Changelogs:
 https://faq.frontenddashboard.com/changelog/overview/
 
 == Upgrade Notice ==
+
+= 3.8.1 =
+Fixes "Sorry, Something went wrong in storing values in DB" when creating custom post fields by automatically harmonizing the `fed_post` database table schema and hardening empty role serialization. Safe, non-destructive upgrade.
 
 = 3.8.0 =
 Introduces 1-click field cloning and portable JSON import/export with conflict resolution across User Profile and Post Fields.

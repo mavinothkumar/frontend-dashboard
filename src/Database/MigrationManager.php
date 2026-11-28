@@ -12,6 +12,7 @@ use FED\Database\Migrations\CreateFedLogsTable;
 use FED\Database\Migrations\CreateFedNotificationsTable;
 use FED\Database\Migrations\CreateFedEmailLogsTable;
 use FED\Database\Migrations\AddUniqueConstraintToFedEmailLogsTable;
+use FED\Database\Migrations\HarmonizeFedPostTable;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -41,6 +42,7 @@ class MigrationManager {
 		CreateFedNotificationsTable::class,
 		CreateFedEmailLogsTable::class,
 		AddUniqueConstraintToFedEmailLogsTable::class,
+		HarmonizeFedPostTable::class,
 	);
 
 	/**
