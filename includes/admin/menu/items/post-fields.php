@@ -143,6 +143,30 @@ if ( ! function_exists( 'fed_render_post_field_card' ) ) {
 						</span>
 					<?php endif; ?>
 
+					<!-- Placement Pill -->
+					<?php
+					$placement_val = function_exists( 'fed_get_post_field_placement' ) ? fed_get_post_field_placement( $field ) : 'below_content';
+					if ( 'below_content' !== $placement_val ) :
+						$placement_label = ( 'above_content' === $placement_val ) ? __( 'Above Content', 'frontend-dashboard' ) : __( 'Sidebar', 'frontend-dashboard' );
+						?>
+						<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 shrink-0" title="<?php esc_attr_e( 'Post Form Placement', 'frontend-dashboard' ); ?>">
+							<i class="fas fa-map-pin text-[9px]"></i>
+							<?php echo esc_html( $placement_label ); ?>
+						</span>
+					<?php endif; ?>
+
+					<!-- Taxonomy Binding Pill -->
+					<?php
+					$field_ext = isset( $field['extended'] ) ? ( is_string( $field['extended'] ) ? maybe_unserialize( $field['extended'] ) : $field['extended'] ) : array();
+					$bound_tax = ( is_array( $field_ext ) && ! empty( $field_ext['taxonomy_binding'] ) ) ? sanitize_key( $field_ext['taxonomy_binding'] ) : '';
+					if ( ! empty( $bound_tax ) ) :
+						?>
+						<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shrink-0" title="<?php esc_attr_e( 'Bound WordPress Taxonomy', 'frontend-dashboard' ); ?>">
+							<i class="fas fa-tags text-[9px]"></i>
+							<?php echo esc_html( $bound_tax ); ?>
+						</span>
+					<?php endif; ?>
+
 					<!-- User Roles Summary Badge with +N -->
 					<?php
 					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

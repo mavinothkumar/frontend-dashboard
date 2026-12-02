@@ -232,6 +232,53 @@ function fed_get_field_width_field( array $row ) {
 }
 
 /**
+ * Render Taxonomy Binding Selector for Post Fields (select, radio, checkbox).
+ *
+ * @param array  $row    Field configuration row.
+ * @param string $action Form action ('profile' or 'post').
+ */
+function fed_get_taxonomy_binding_field( array $row, $action = 'profile' ) {
+	if ( 'post' !== $action ) {
+		return;
+	}
+
+	$extended = isset( $row['extended'] ) ? ( is_string( $row['extended'] ) ? maybe_unserialize( $row['extended'] ) : $row['extended'] ) : array();
+	$bound    = ( is_array( $extended ) && isset( $extended['taxonomy_binding'] ) ) ? sanitize_key( $extended['taxonomy_binding'] ) : '';
+	$options  = function_exists( 'fed_get_taxonomy_binding_options' ) ? fed_get_taxonomy_binding_options() : array( '' => __( '-- None --', 'frontend-dashboard' ) );
+	?>
+	<div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs space-y-4">
+		<div class="flex items-center gap-3.5 pb-4 border-b border-slate-100">
+			<div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center text-base shrink-0 shadow-2xs">
+				<i class="fas fa-tags"></i>
+			</div>
+			<div>
+				<h3 class="text-sm sm:text-base font-bold text-slate-900 m-0"><?php esc_html_e( 'Taxonomy Binding (Dynamic Terms)', 'frontend-dashboard' ); ?></h3>
+				<p class="text-xs text-slate-500 m-0 mt-0.5"><?php esc_html_e( 'Bind this field directly to a WordPress taxonomy to load terms dynamically and save selections as post terms.', 'frontend-dashboard' ); ?></p>
+			</div>
+		</div>
+		<div class="space-y-1.5">
+			<label class="block text-xs font-bold text-slate-700">
+				<?php esc_html_e( 'Bind to WordPress Taxonomy', 'frontend-dashboard' ); ?>
+			</label>
+			<?php
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo fed_input_box(
+				'extended[taxonomy_binding]',
+				array(
+					'value'   => $bound,
+					'options' => $options,
+					'class'   => 'fed-taxonomy-binding-select',
+				),
+				'select'
+			);
+			?>
+			<p class="text-[11px] text-slate-400 m-0"><?php esc_html_e( 'When a taxonomy is selected, manual choices below are overridden by live taxonomy terms at runtime.', 'frontend-dashboard' ); ?></p>
+		</div>
+	</div>
+	<?php
+}
+
+/**
  * Render Interactive Choices & Options Repeater Builder.
  *
  * @param  mixed  $input_val    Raw option values (legacy string, JSON, array).

@@ -121,7 +121,7 @@ function fed_get_admin_up_role_based( $row, $action, $menu_options ) {
 				</div>
 			</div>
 		<?php else : ?>
-			<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-5">
 				<!-- Target Post Type Dropdown -->
 				<div class="space-y-2">
 					<label class="block text-xs font-bold text-slate-700">
@@ -141,6 +141,32 @@ function fed_get_admin_up_role_based( $row, $action, $menu_options ) {
 					);
 					?>
 					<p class="text-[11px] text-slate-400 m-0"><?php esc_html_e( 'The WordPress post type where this custom field will be attached.', 'frontend-dashboard' ); ?></p>
+				</div>
+
+				<!-- Post Form Placement Dropdown -->
+				<div class="space-y-2">
+					<label class="block text-xs font-bold text-slate-700">
+						<?php esc_html_e( 'Post Form Placement', 'frontend-dashboard' ); ?>
+					</label>
+					<?php
+					$placement_val = function_exists( 'fed_get_post_field_placement' ) ? fed_get_post_field_placement( $row ) : 'below_content';
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					echo fed_input_box(
+						'extended[post_placement]',
+						array(
+							'default_value' => 'below_content',
+							'label'         => __( 'Post Form Placement', 'frontend-dashboard' ),
+							'value'         => $placement_val,
+							'options'       => array(
+								'below_content' => __( 'Below Content (Main Canvas)', 'frontend-dashboard' ),
+								'above_content' => __( 'Above Content (Below Title)', 'frontend-dashboard' ),
+								'sidebar'       => __( 'Sidebar Meta Box (Right Column)', 'frontend-dashboard' ),
+							),
+						),
+						'select'
+					);
+					?>
+					<p class="text-[11px] text-slate-400 m-0"><?php esc_html_e( 'Choose where this field renders on frontend post forms and admin meta boxes.', 'frontend-dashboard' ); ?></p>
 				</div>
 
 				<!-- Read-Only / Disable User Edit Toggle -->

@@ -1517,6 +1517,8 @@ function fed_get_add_profile_post_fields() {
 				var currentMenu         = $currentVisible.find('select[name="menu"]').val();
 				var currentHelp         = $currentVisible.find('input[name="tooltip_body"]').val();
 				var currentWidth        = $currentVisible.find('select[name="extended[field_width]"]').val();
+				var currentPlacement    = $currentVisible.find('select[name="extended[post_placement]"]').val();
+				var currentTaxonomy     = $currentVisible.find('select[name="extended[taxonomy_binding]"]').val();
 				var currentDefault      = $currentVisible.find('input[name="extended[default_value]"]').val();
 				var currentPattern      = $currentVisible.find('.fed-validation-pattern-input').val();
 				var currentPatternError = $currentVisible.find('.fed-validation-error-input').val();
@@ -1548,6 +1550,12 @@ function fed_get_add_profile_post_fields() {
 					}
 					if (currentWidth) {
 						$newVisible.find('select[name="extended[field_width]"]').val(currentWidth);
+					}
+					if (currentPlacement) {
+						$newVisible.find('select[name="extended[post_placement]"]').val(currentPlacement);
+					}
+					if (currentTaxonomy) {
+						$newVisible.find('select[name="extended[taxonomy_binding]"]').val(currentTaxonomy);
 					}
 					if (currentDefault && !$newVisible.find('input[name="extended[default_value]"]').val()) {
 						$newVisible.find('input[name="extended[default_value]"]').val(currentDefault);

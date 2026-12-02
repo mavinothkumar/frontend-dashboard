@@ -35,9 +35,10 @@ class CheckboxField extends BaseField {
 				? fed_get_checkbox_option_value( $this->options )
 				: $this->options;
 
-			$output = '<div class="fed_checkbox_group fed-checkbox-group flex flex-wrap gap-4 py-1">';
+			$val_strings = is_array( $val ) ? array_map( 'strval', $val ) : array();
+			$output      = '<div class="fed_checkbox_group fed-checkbox-group flex flex-wrap gap-4 py-1">';
 			foreach ( $options_raw as $k => $opt_label ) {
-				$checked = ( is_array( $val ) && in_array( $k, $val, true ) ) ? 'checked="checked"' : '';
+				$checked = in_array( (string) $k, $val_strings, true ) ? 'checked="checked"' : '';
 				$output .= sprintf(
 					'<label class="fed_checkbox_label fed-control-label inline-flex items-center gap-2 cursor-pointer text-sm text-slate-700 font-medium">
 						<input type="checkbox" name="%s[]" value="%s" %s class="fed-custom-checkbox %s" />

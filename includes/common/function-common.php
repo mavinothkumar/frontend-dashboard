@@ -1806,3 +1806,158 @@ if ( ! function_exists( 'fed_validate_field_constraints' ) ) {
 	}
 }
 
+if ( ! function_exists( 'fed_get_post_field_placement' ) ) {
+	/**
+	 * Get normalized post form placement for a custom post field.
+	 *
+	 * @param array $field Field configuration row.
+	 * @return string One of 'above_content', 'below_content', or 'sidebar'.
+	 */
+	function fed_get_post_field_placement( $field ) {
+		$extended = isset( $field['extended'] ) ? $field['extended'] : array();
+		if ( is_string( $extended ) ) {
+			$extended = maybe_unserialize( $extended );
+		}
+		$placement = ( is_array( $extended ) && isset( $extended['post_placement'] ) ) ? sanitize_key( $extended['post_placement'] ) : 'below_content';
+		if ( ! in_array( $placement, array( 'above_content', 'below_content', 'sidebar' ), true ) ) {
+			return 'below_content';
+		}
+
+		return $placement;
+	}
+}
+
+if ( ! function_exists( 'fed_get_taxonomy_binding_options' ) ) {
+	/**
+	 * Get available public WordPress taxonomies for field binding.
+	 *
+	 * @return array Associative array of [ taxonomy_slug => label ].
+	 */
+	function fed_get_taxonomy_binding_options() {
+		$options    = array(
+			'' => __( '-- None (Use Manual Choices) --', 'frontend-dashboard' ),
+		);
+		$taxonomies = get_taxonomies( array( 'public' => true ), 'objects' );
+		$excluded   = array( 'nav_menu', 'link_category', 'post_format' );
+
+		if ( is_array( $taxonomies ) ) {
+			foreach ( $taxonomies as $slug => $tax_obj ) {
+				if ( in_array( $slug, $excluded, true ) ) {
+					continue;
+				}
+				$label            = ! empty( $tax_obj->label ) ? $tax_obj->label : $slug;
+				$options[ $slug ] = sprintf( '%s (%s)', $label, $slug );
+			}
+		}
+
+		return $options;
+	}
+}
+
+if ( ! function_exists( 'fed_prepare_post_field_for_render' ) ) {
+	/**
+	 * Populate dynamic taxonomy terms and current post term selections if taxonomy_binding is configured.
+	 *
+	 * @param array $field   Field configuration row.
+	 * @param int   $post_id Post ID (0 for new post).
+	 * @return array Prepared field configuration row.
+	 */
+	function fed_prepare_post_field_for_render( $field, $post_id = 0 ) {
+		$extended = isset( $field['extended'] ) ? $field['extended'] : array();
+		if ( is_string( $extended ) ) {
+			$extended = maybe_unserialize( $extended );
+		}
+		if ( ! is_array( $extended ) ) {
+			$extended = array();
+		}
+
+		$taxonomy = isset( $extended['taxonomy_binding'] ) ? sanitize_key( $extended['taxonomy_binding'] ) : '';
+		$type     = isset( $field['input_type'] ) ? $field['input_type'] : '';
+
+		if ( empty( $taxonomy ) || ! taxonomy_exists( $taxonomy ) || ! in_array( $type, array( 'select', 'radio', 'checkbox' ), true ) ) {
+			return $field;
+		}
+
+		$terms = get_terms(
+			array(
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => false,
+				'orderby'    => 'name',
+				'order'      => 'ASC',
+			)
+		);
+
+		$term_options = array();
+		$is_multiple  = ( 'select' === $type && isset( $extended['multiple'] ) && 'Enable' === $extended['multiple'] );
+		if ( 'select' === $type && ! $is_multiple ) {
+			$term_options[''] = ! empty( $field['placeholder'] ) ? $field['placeholder'] : __( '-- Select --', 'frontend-dashboard' );
+		}
+
+		if ( ! is_wp_error( $terms ) && is_array( $terms ) ) {
+			foreach ( $terms as $term ) {
+				$term_options[ (string) $term->term_id ] = $term->name;
+			}
+		}
+
+		$field['input_value'] = $term_options;
+		$field['options']     = $term_options;
+
+		if ( $post_id > 0 ) {
+			$assigned_ids = wp_get_post_terms( (int) $post_id, $taxonomy, array( 'fields' => 'ids' ) );
+			if ( ! is_wp_error( $assigned_ids ) && is_array( $assigned_ids ) ) {
+				if ( 'checkbox' === $type || $is_multiple ) {
+					$field['user_value'] = array_map( 'strval', $assigned_ids );
+				} else {
+					$first_id            = reset( $assigned_ids );
+					$field['user_value'] = false !== $first_id ? (string) $first_id : '';
+				}
+			}
+		}
+
+		return $field;
+	}
+}
+
+if ( ! function_exists( 'fed_sync_post_taxonomy_binding_fields' ) ) {
+	/**
+	 * Sync taxonomy-bound custom post fields to WordPress object terms on post save.
+	 *
+	 * @param int    $post_id        Saved post ID.
+	 * @param string $post_type      Post type slug.
+	 * @param array  $submitted_data Submitted form values keyed by field input_meta.
+	 * @param array  $extras         All custom post field definitions from BC_FED_TABLE_POST.
+	 */
+	function fed_sync_post_taxonomy_binding_fields( $post_id, $post_type, $submitted_data, $extras ) {
+		$post_id = absint( $post_id );
+		if ( ! $post_id || empty( $extras ) || ! is_array( $extras ) ) {
+			return;
+		}
+
+		foreach ( $extras as $key => $extra ) {
+			$field_pt = isset( $extra['post_type'] ) ? $extra['post_type'] : '';
+			if ( $field_pt !== $post_type ) {
+				continue;
+			}
+
+			$extended = isset( $extra['extended'] ) ? $extra['extended'] : array();
+			if ( is_string( $extended ) ) {
+				$extended = maybe_unserialize( $extended );
+			}
+			if ( ! is_array( $extended ) || empty( $extended['taxonomy_binding'] ) ) {
+				continue;
+			}
+
+			$taxonomy = sanitize_key( $extended['taxonomy_binding'] );
+			if ( ! taxonomy_exists( $taxonomy ) ) {
+				continue;
+			}
+
+			$meta_key = isset( $extra['input_meta'] ) ? $extra['input_meta'] : $key;
+			$raw_val  = isset( $submitted_data[ $meta_key ] ) ? $submitted_data[ $meta_key ] : array();
+			$term_ids = array_values( array_filter( array_unique( array_map( 'absint', (array) $raw_val ) ) ) );
+
+			wp_set_object_terms( $post_id, $term_ids, $taxonomy );
+		}
+	}
+}
+

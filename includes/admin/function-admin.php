@@ -619,9 +619,11 @@ function fed_process_user_profile( $row, $action, $update = 'no' ) {
 			: ( 'yes' === $update ? serialize( array() ) : array() ),
 	);
 
-	$field_width = '100';
-	$default_val = '';
-	$validation  = array();
+	$field_width      = '100';
+	$default_val      = '';
+	$post_placement   = 'below_content';
+	$taxonomy_binding = '';
+	$validation       = array();
 	if ( isset( $row['extended'] ) ) {
 		if ( is_array( $row['extended'] ) ) {
 			if ( isset( $row['extended']['field_width'] ) ) {
@@ -629,6 +631,13 @@ function fed_process_user_profile( $row, $action, $update = 'no' ) {
 			}
 			if ( isset( $row['extended']['default_value'] ) ) {
 				$default_val = sanitize_text_field( $row['extended']['default_value'] );
+			}
+			if ( isset( $row['extended']['post_placement'] ) ) {
+				$raw_placement  = sanitize_key( $row['extended']['post_placement'] );
+				$post_placement = in_array( $raw_placement, array( 'above_content', 'below_content', 'sidebar' ), true ) ? $raw_placement : 'below_content';
+			}
+			if ( isset( $row['extended']['taxonomy_binding'] ) ) {
+				$taxonomy_binding = sanitize_key( $row['extended']['taxonomy_binding'] );
 			}
 			if ( isset( $row['extended']['validation'] ) && is_array( $row['extended']['validation'] ) ) {
 				$raw_v      = $row['extended']['validation'];
@@ -650,6 +659,13 @@ function fed_process_user_profile( $row, $action, $update = 'no' ) {
 				}
 				if ( isset( $tmp_ext['default_value'] ) ) {
 					$default_val = sanitize_text_field( $tmp_ext['default_value'] );
+				}
+				if ( isset( $tmp_ext['post_placement'] ) ) {
+					$raw_placement  = sanitize_key( $tmp_ext['post_placement'] );
+					$post_placement = in_array( $raw_placement, array( 'above_content', 'below_content', 'sidebar' ), true ) ? $raw_placement : 'below_content';
+				}
+				if ( isset( $tmp_ext['taxonomy_binding'] ) ) {
+					$taxonomy_binding = sanitize_key( $tmp_ext['taxonomy_binding'] );
 				}
 				if ( isset( $tmp_ext['validation'] ) && is_array( $tmp_ext['validation'] ) ) {
 					$validation = $tmp_ext['validation'];
@@ -673,6 +689,8 @@ function fed_process_user_profile( $row, $action, $update = 'no' ) {
 			'disable_user_access' => isset( $row['extended']['disable_user_access'] ) ? wp_kses_post( $row['extended']['disable_user_access'] ) : '',
 			'field_width'         => $field_width,
 			'default_value'       => $default_val,
+			'post_placement'      => $post_placement,
+			'taxonomy_binding'    => $taxonomy_binding,
 			'validation'          => $validation,
 		);
 		$default['extended'] = serialize( $extended );
@@ -687,6 +705,12 @@ function fed_process_user_profile( $row, $action, $update = 'no' ) {
 			}
 			if ( ! isset( $default['extended']['default_value'] ) ) {
 				$default['extended']['default_value'] = $default_val;
+			}
+			if ( ! isset( $default['extended']['post_placement'] ) ) {
+				$default['extended']['post_placement'] = $post_placement;
+			}
+			if ( ! isset( $default['extended']['taxonomy_binding'] ) ) {
+				$default['extended']['taxonomy_binding'] = $taxonomy_binding;
 			}
 			if ( ! isset( $default['extended']['validation'] ) ) {
 				$default['extended']['validation'] = $validation;
@@ -708,6 +732,8 @@ function fed_process_user_profile( $row, $action, $update = 'no' ) {
 				'disable_user_access' => isset( $row['extended']['disable_user_access'] ) ? wp_kses_post( $row['extended']['disable_user_access'] ) : '',
 				'field_width'         => $field_width,
 				'default_value'       => $default_val,
+				'post_placement'      => $post_placement,
+				'taxonomy_binding'    => $taxonomy_binding,
 				'validation'          => $validation,
 			);
 			$default['extended'] = serialize( $extended );
@@ -722,6 +748,12 @@ function fed_process_user_profile( $row, $action, $update = 'no' ) {
 				}
 				if ( ! isset( $default['extended']['default_value'] ) ) {
 					$default['extended']['default_value'] = $default_val;
+				}
+				if ( ! isset( $default['extended']['post_placement'] ) ) {
+					$default['extended']['post_placement'] = $post_placement;
+				}
+				if ( ! isset( $default['extended']['taxonomy_binding'] ) ) {
+					$default['extended']['taxonomy_binding'] = $taxonomy_binding;
 				}
 				if ( ! isset( $default['extended']['validation'] ) ) {
 					$default['extended']['validation'] = $validation;
@@ -737,6 +769,8 @@ function fed_process_user_profile( $row, $action, $update = 'no' ) {
 				'disable_user_access' => isset( $row['extended']['disable_user_access'] ) ? wp_kses_post( $row['extended']['disable_user_access'] ) : '',
 				'field_width'         => $field_width,
 				'default_value'       => $default_val,
+				'post_placement'      => $post_placement,
+				'taxonomy_binding'    => $taxonomy_binding,
 				'validation'          => $validation,
 			);
 			$default['extended'] = serialize( $extended );
@@ -751,6 +785,12 @@ function fed_process_user_profile( $row, $action, $update = 'no' ) {
 				}
 				if ( ! isset( $default['extended']['default_value'] ) ) {
 					$default['extended']['default_value'] = $default_val;
+				}
+				if ( ! isset( $default['extended']['post_placement'] ) ) {
+					$default['extended']['post_placement'] = $post_placement;
+				}
+				if ( ! isset( $default['extended']['taxonomy_binding'] ) ) {
+					$default['extended']['taxonomy_binding'] = $taxonomy_binding;
 				}
 				if ( ! isset( $default['extended']['validation'] ) ) {
 					$default['extended']['validation'] = $validation;
@@ -773,6 +813,7 @@ function fed_process_user_profile( $row, $action, $update = 'no' ) {
 					'disable_user_access' => isset( $row['extended']['disable_user_access'] ) ? wp_kses_post( $row['extended']['disable_user_access'] ) : '',
 					'field_width'         => $field_width,
 					'default_value'       => $default_val,
+					'post_placement'      => $post_placement,
 					'validation'          => $validation,
 				);
 				$default['extended'] = serialize( $extended );
@@ -5315,9 +5356,11 @@ if ( ! function_exists( 'fede_get_image_by_type' ) ) {
 function fed_core_process_extended_form_fields( $default, $row, $action, $update ) {
 	$type = isset( $row['input_type'] ) ? $row['input_type'] : '';
 
-	$field_width = '100';
-	$default_val = '';
-	$validation  = array();
+	$field_width      = '100';
+	$default_val      = '';
+	$post_placement   = 'below_content';
+	$taxonomy_binding = '';
+	$validation       = array();
 	if ( isset( $row['extended'] ) ) {
 		if ( is_array( $row['extended'] ) ) {
 			if ( isset( $row['extended']['field_width'] ) ) {
@@ -5325,6 +5368,13 @@ function fed_core_process_extended_form_fields( $default, $row, $action, $update
 			}
 			if ( isset( $row['extended']['default_value'] ) ) {
 				$default_val = sanitize_text_field( $row['extended']['default_value'] );
+			}
+			if ( isset( $row['extended']['post_placement'] ) ) {
+				$raw_placement  = sanitize_key( $row['extended']['post_placement'] );
+				$post_placement = in_array( $raw_placement, array( 'above_content', 'below_content', 'sidebar' ), true ) ? $raw_placement : 'below_content';
+			}
+			if ( isset( $row['extended']['taxonomy_binding'] ) ) {
+				$taxonomy_binding = sanitize_key( $row['extended']['taxonomy_binding'] );
 			}
 			if ( isset( $row['extended']['validation'] ) && is_array( $row['extended']['validation'] ) ) {
 				$raw_v      = $row['extended']['validation'];
@@ -5347,6 +5397,13 @@ function fed_core_process_extended_form_fields( $default, $row, $action, $update
 				if ( isset( $tmp_ext['default_value'] ) ) {
 					$default_val = sanitize_text_field( $tmp_ext['default_value'] );
 				}
+				if ( isset( $tmp_ext['post_placement'] ) ) {
+					$raw_placement  = sanitize_key( $tmp_ext['post_placement'] );
+					$post_placement = in_array( $raw_placement, array( 'above_content', 'below_content', 'sidebar' ), true ) ? $raw_placement : 'below_content';
+				}
+				if ( isset( $tmp_ext['taxonomy_binding'] ) ) {
+					$taxonomy_binding = sanitize_key( $tmp_ext['taxonomy_binding'] );
+				}
 				if ( isset( $tmp_ext['validation'] ) && is_array( $tmp_ext['validation'] ) ) {
 					$validation = $tmp_ext['validation'];
 				}
@@ -5361,6 +5418,7 @@ function fed_core_process_extended_form_fields( $default, $row, $action, $update
 					'disable_user_access' => isset( $row['extended']['disable_user_access'] ) ? wp_kses_post( $row['extended']['disable_user_access'] ) : '',
 					'field_width'         => $field_width,
 					'default_value'       => $default_val,
+					'post_placement'      => $post_placement,
 					'validation'          => $validation,
 					'settings'            => array(
 						'textarea_name' => fed_get_data( 'input_meta', $row ),
@@ -5385,6 +5443,7 @@ function fed_core_process_extended_form_fields( $default, $row, $action, $update
 					'disable_user_access' => isset( $row['extended']['disable_user_access'] ) ? wp_kses_post( $row['extended']['disable_user_access'] ) : '',
 					'field_width'         => $field_width,
 					'default_value'       => $default_val,
+					'post_placement'      => $post_placement,
 					'validation'          => $validation,
 				)
 			);
@@ -5406,6 +5465,7 @@ function fed_core_process_extended_form_fields( $default, $row, $action, $update
 					'disable_user_access' => isset( $row['extended']['disable_user_access'] ) ? wp_kses_post( $row['extended']['disable_user_access'] ) : '',
 					'field_width'         => $field_width,
 					'default_value'       => $default_val,
+					'post_placement'      => $post_placement,
 					'validation'          => $validation,
 				)
 			);

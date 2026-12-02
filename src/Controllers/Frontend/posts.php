@@ -253,6 +253,10 @@ function fed_process_dashboard_add_new_post( $post ) {
 			wp_send_json_error( $success->get_error_messages() );
 		}
 
+		if ( function_exists( 'fed_sync_post_taxonomy_binding_fields' ) ) {
+			fed_sync_post_taxonomy_binding_fields( $success, $default['post_type'], $post, $extras );
+		}
+
 		if ( isset( $post['tax_input'] ) && is_array( $post['tax_input'] ) ) {
 			foreach ( $post['tax_input'] as $taxonomy => $terms ) {
 				if ( ! taxonomy_exists( $taxonomy ) ) {
@@ -384,6 +388,44 @@ function fed_display_dashboard_edit_post_by_id( $post ) {
 	</div>
 	';
 	/**
+	 * Partition Extra Fields by Placement
+	 */
+	$above_fields_html = '';
+	$below_fields_html = '';
+	foreach ( $post_table as $item ) {
+		if ( $post->post_type !== $item['post_type'] ) {
+			continue;
+		}
+		$temp               = $item;
+		$temp['user_value'] = isset( $post_meta[ $item['input_meta'] ][0] ) ? $post_meta[ $item['input_meta'] ][0] : '';
+		if ( function_exists( 'fed_prepare_post_field_for_render' ) ) {
+			$temp = fed_prepare_post_field_for_render( $temp, $post->ID );
+		}
+		$col_class = fed_get_field_bootstrap_col_class( $item );
+		$field_box = '
+		<div class="' . esc_attr( $col_class ) . ' fed_dashboard_item_field p-b-20">
+			<div class="fed_header_font_color">' . esc_html( $item['label_name'] ) . '</div>
+			' . fed_get_input_details( $temp ) . '
+			' . ( ! empty( $item['tooltip_body'] ) ? '<p class="text-xs text-slate-400 mt-1">' . esc_html( $item['tooltip_body'] ) . '</p>' : '' ) . '
+		</div>';
+
+		$placement = function_exists( 'fed_get_post_field_placement' ) ? fed_get_post_field_placement( $item ) : 'below_content';
+		if ( 'above_content' === $placement ) {
+			$above_fields_html .= $field_box;
+		} else {
+			$below_fields_html .= $field_box;
+		}
+	}
+
+	if ( '' !== $above_fields_html ) {
+		$html .= '
+	<div class="row fed_extra_fields_container fed_extra_fields_above_content">
+		' . $above_fields_html . '
+	</div>
+	';
+	}
+
+	/**
 	 * Post Content
 	 */
 	if ( ! isset( $post_settings['dashboard']['post_content'] ) ) {
@@ -435,29 +477,10 @@ function fed_display_dashboard_edit_post_by_id( $post ) {
 	</div>
 	';
 	}
-	/**
-	 * Extra Fields
-	 */
-	$has_extra_fields  = false;
-	$extra_fields_html = '';
-	foreach ( $post_table as $item ) {
-		$temp               = $item;
-		$temp['user_value'] = isset( $post_meta[ $item['input_meta'] ][0] ) ? $post_meta[ $item['input_meta'] ][0] : '';
-		if ( $post->post_type === $item['post_type'] ) {
-			$has_extra_fields   = true;
-			$col_class          = fed_get_field_bootstrap_col_class( $item );
-			$extra_fields_html .= '
-		<div class="' . esc_attr( $col_class ) . ' fed_dashboard_item_field p-b-20">
-			<div class="fed_header_font_color">' . esc_html( $item['label_name'] ) . '</div>
-			' . fed_get_input_details( $temp ) . '
-			' . ( ! empty( $item['tooltip_body'] ) ? '<p class="text-xs text-slate-400 mt-1">' . esc_html( $item['tooltip_body'] ) . '</p>' : '' ) . '
-		</div>';
-		}
-	}
-	if ( $has_extra_fields ) {
+	if ( '' !== $below_fields_html ) {
 		$html .= '
-	<div class="row fed_extra_fields_container">
-		' . $extra_fields_html . '
+	<div class="row fed_extra_fields_container fed_extra_fields_below_content">
+		' . $below_fields_html . '
 	</div>
 	';
 	}

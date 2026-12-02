@@ -150,6 +150,12 @@ For more documentation and FAQs, visit [https://faq.frontenddashboard.com](https
 
 == Changelog ==
 
+= 3.9.0 (2026-12-02) =
+* Feature: Post Form Placement Controls: Configure where each custom post field renders — Above Content (below Title), Below Content (Main Canvas), or Sidebar Meta Box (Right Column) — across frontend post forms and WordPress Admin meta boxes (`normal` and `side` contexts).
+* Feature: Taxonomy Binding for Choice Fields: Directly bind Select (single & multi-select), Radio, and Checkbox post fields to WordPress Categories, Tags, or Custom Taxonomies. Terms are dynamically populated at runtime and saved directly as WordPress object terms (`wp_set_object_terms`).
+* Enhancement: Post Field Card Indicators: Added Placement (`Above Content`, `Sidebar`) and Taxonomy Binding badges to the Post Fields management list.
+* Fix: Multi-Checkbox Type Comparison: Normalized string/integer key matching in `CheckboxField` for reliable pre-selection of numeric taxonomy term IDs.
+
 = 3.8.1 (2026-11-28) =
 * Fix: Post Fields Database Schema Harmonization: Added missing legacy and builder columns (`label_name`, `input_step`, `input_min`, `input_max`, `input_row`, `is_tooltip`, `tooltip_title`, `tooltip_body`, `input_value`, `user_role`, `input_location`, `extended`) to `fed_post` in `CreateFedPostTable` and `Activator::migrate_tables()`, resolving the "Sorry, Something went wrong in storing values in DB" error when creating or saving custom post fields on v3.x installations.
 * Fix: Automatic Non-Destructive Schema Upgrade: Added `HarmonizeFedPostTable` migration (`2026_11_28_000009_harmonize_fed_post_table`) so existing v3.x sites automatically receive the missing `fed_post` columns via `dbDelta()` without losing any existing dashboard menus, profile fields, or plugin settings.

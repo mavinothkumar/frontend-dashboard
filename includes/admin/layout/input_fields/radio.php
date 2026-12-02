@@ -56,6 +56,9 @@ function fed_admin_input_fields_radio( $row, $action, $menu_options ) {
 				</div>
 			</div>
 
+			<!-- Card: Taxonomy Binding (Post Fields Only) -->
+			<?php fed_get_taxonomy_binding_field( $row, $action ); ?>
+
 			<!-- Card: Radio Choices & Values -->
 			<?php fed_render_choices_builder( $input_val, 'radio' ); ?>
 

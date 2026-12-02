@@ -67,6 +67,7 @@ function fed_admin_input_fields_checkbox( $row, $action, $menu_options ) {
 			</div>
 
 			<?php
+			fed_get_taxonomy_binding_field( $row, $action );
 			fed_get_admin_up_display_permission( $row, $action );
 			fed_get_admin_up_role_based( $row, $action, $menu_options );
 			fed_get_input_type_and_submit_btn( 'checkbox', $action, $row );
