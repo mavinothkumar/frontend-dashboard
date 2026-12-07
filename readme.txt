@@ -5,7 +5,7 @@ Donate link: https://www.paypal.com/paypalme2/buffercode
 Requires at least: 6.1
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 3.9.0
+Stable tag: 3.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -149,6 +149,13 @@ For more documentation and FAQs, visit [https://faq.frontenddashboard.com](https
 
 
 == Changelog ==
+
+= 3.10.0 (2026-12-07) =
+* Feature: Tools Hub Landing Page & Navigation Shell: Refactored the Tools & Maintenance area into a clean card-grid Tools Hub (`FED\Controllers\Admin\ToolsController`) with live telemetry pills, quick-switcher navigation shell, and `fed_tools_registry` extensibility hook for add-ons, while keeping all existing System Health, Database, Cron, Logs, and Seeder features intact.
+
+= 3.9.1 (2026-12-05) =
+* Feature: Role-Based Profile Header Bar Visibility: Added a "Hide User Profile Header Bar by Role" setting under User Profile Layout -> Settings allowing administrators to hide the top profile identity bar (avatar, username, role badge, and Member Since) for selected user roles.
+* Enhancement: Added `fed_show_profile_identity_header` filter hook for programmatic control over profile identity header visibility.
 
 = 3.9.0 (2026-12-02) =
 * Feature: Post Form Placement Controls: Configure where each custom post field renders — Above Content (below Title), Below Content (Main Canvas), or Sidebar Meta Box (Right Column) — across frontend post forms and WordPress Admin meta boxes (`normal` and `side` contexts).

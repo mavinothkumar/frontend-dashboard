@@ -20,6 +20,22 @@ function fed_admin_user_profile_settings_tab( $fed_admin_options ) {
 		array( '' => __( 'Let it be default', 'frontend-dashboard' ) )
 	);
 
+	$hidden_profile_header_roles = isset( $fed_admin_options['settings']['fed_upl_hide_profile_header_roles'] ) && is_array( $fed_admin_options['settings']['fed_upl_hide_profile_header_roles'] )
+		? $fed_admin_options['settings']['fed_upl_hide_profile_header_roles']
+		: array();
+
+	ob_start();
+	fed_render_user_roles_selector(
+		array(
+			'name_prefix' => 'settings[fed_upl_hide_profile_header_roles]',
+			'selected'    => $hidden_profile_header_roles,
+			'all_roles'   => fed_get_user_roles(),
+			'title'       => __( 'Hide User Profile Header Bar by Role', 'frontend-dashboard' ),
+			'description' => __( 'Select user roles for which the top profile identity bar (avatar, username, role badge, and Member Since) should be hidden on profile pages.', 'frontend-dashboard' ),
+		)
+	);
+	$hide_profile_header_html = ob_get_clean();
+
 	$array = array(
 		'form'   => array(
 			'method' => '',
@@ -159,6 +175,11 @@ function fed_admin_user_profile_settings_tab( $fed_admin_options ) {
 						'input_type'  => 'select',
 					)
 				),
+			),
+			'Hide Profile Header Bar'       => array(
+				'col'   => 'col-md-12',
+				'name'  => null,
+				'input' => $hide_profile_header_html,
 			),
 		),
 	);

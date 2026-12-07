@@ -627,14 +627,18 @@ if ( ! class_exists( 'FED_AdminMenu' ) ) {
 		}
 
 		/**
-		 * Tools / Status.
+		 * Tools / Status Hub.
 		 */
 		public function tools() {
+			if ( class_exists( '\FED\Controllers\Admin\ToolsController' ) ) {
+				( new \FED\Controllers\Admin\ToolsController() )->render();
+				return;
+			}
 			fed_get_status_menu();
 		}
 
 		public function status() {
-			fed_get_status_menu();
+			$this->tools();
 		}
 
 		/**

@@ -32,20 +32,23 @@ function fed_admin_setting_upl_request() {
 	$fed_admin_settings_upl['settings'] = array_merge(
 		$fed_admin_settings_upl['settings'],
 		array(
-			'fed_upl_website_logo'          => isset( $request['settings']['fed_upl_website_logo'] ) ? (int) $request['settings']['fed_upl_website_logo'] : ( $fed_admin_settings_upl['settings']['fed_upl_website_logo'] ?? null ),
-			'fed_upl_website_logo_width'    => isset( $request['settings']['fed_upl_website_logo_width'] ) ? sanitize_text_field( $request['settings']['fed_upl_website_logo_width'] ) : ( $fed_admin_settings_upl['settings']['fed_upl_website_logo_width'] ?? '' ),
-			'fed_upl_website_logo_height'   => isset( $request['settings']['fed_upl_website_logo_height'] ) ? sanitize_text_field( $request['settings']['fed_upl_website_logo_height'] ) : ( $fed_admin_settings_upl['settings']['fed_upl_website_logo_height'] ?? '' ),
-			'fed_upl_template_model'        => isset( $request['settings']['fed_upl_template_model'] ) ? sanitize_text_field( $request['settings']['fed_upl_template_model'] ) : ( $fed_admin_settings_upl['settings']['fed_upl_template_model'] ?? 'default' ),
-			'fed_upl_change_profile_pic'    => isset( $request['settings']['fed_upl_change_profile_pic'] ) ? sanitize_text_field(
+			'fed_upl_website_logo'              => isset( $request['settings']['fed_upl_website_logo'] ) ? (int) $request['settings']['fed_upl_website_logo'] : ( $fed_admin_settings_upl['settings']['fed_upl_website_logo'] ?? null ),
+			'fed_upl_website_logo_width'        => isset( $request['settings']['fed_upl_website_logo_width'] ) ? sanitize_text_field( $request['settings']['fed_upl_website_logo_width'] ) : ( $fed_admin_settings_upl['settings']['fed_upl_website_logo_width'] ?? '' ),
+			'fed_upl_website_logo_height'       => isset( $request['settings']['fed_upl_website_logo_height'] ) ? sanitize_text_field( $request['settings']['fed_upl_website_logo_height'] ) : ( $fed_admin_settings_upl['settings']['fed_upl_website_logo_height'] ?? '' ),
+			'fed_upl_template_model'            => isset( $request['settings']['fed_upl_template_model'] ) ? sanitize_text_field( $request['settings']['fed_upl_template_model'] ) : ( $fed_admin_settings_upl['settings']['fed_upl_template_model'] ?? 'default' ),
+			'fed_upl_change_profile_pic'        => isset( $request['settings']['fed_upl_change_profile_pic'] ) ? sanitize_text_field(
 				$request['settings']['fed_upl_change_profile_pic']
 			) : ( $fed_admin_settings_upl['settings']['fed_upl_change_profile_pic'] ?? '' ),
-			'fed_upl_disable_desc'          => isset( $request['settings']['fed_upl_disable_desc'] ) ? sanitize_text_field(
+			'fed_upl_disable_desc'              => isset( $request['settings']['fed_upl_disable_desc'] ) ? sanitize_text_field(
 				$request['settings']['fed_upl_disable_desc']
 			) : ( $fed_admin_settings_upl['settings']['fed_upl_disable_desc'] ?? '' ),
-			'fed_upl_no_recent_post'        => isset( $request['settings']['fed_upl_no_recent_post'] ) ? (int) $request['settings']['fed_upl_no_recent_post'] : ( $fed_admin_settings_upl['settings']['fed_upl_no_recent_post'] ?? 5 ),
-			'fed_upl_collapse_menu'         => isset( $request['settings']['fed_upl_collapse_menu'] ) ? $request['settings']['fed_upl_collapse_menu'] : ( $fed_admin_settings_upl['settings']['fed_upl_collapse_menu'] ?? null ),
-			'fed_upl_disable_logout'        => isset( $request['settings']['fed_upl_disable_logout'] ) ? $request['settings']['fed_upl_disable_logout'] : ( $fed_admin_settings_upl['settings']['fed_upl_disable_logout'] ?? null ),
-			'fed_upl_disable_collapse_menu' => isset( $request['settings']['fed_upl_disable_collapse_menu'] ) ? $request['settings']['fed_upl_disable_collapse_menu'] : ( $fed_admin_settings_upl['settings']['fed_upl_disable_collapse_menu'] ?? null ),
+			'fed_upl_no_recent_post'            => isset( $request['settings']['fed_upl_no_recent_post'] ) ? (int) $request['settings']['fed_upl_no_recent_post'] : ( $fed_admin_settings_upl['settings']['fed_upl_no_recent_post'] ?? 5 ),
+			'fed_upl_collapse_menu'             => isset( $request['settings']['fed_upl_collapse_menu'] ) ? $request['settings']['fed_upl_collapse_menu'] : ( $fed_admin_settings_upl['settings']['fed_upl_collapse_menu'] ?? null ),
+			'fed_upl_disable_logout'            => isset( $request['settings']['fed_upl_disable_logout'] ) ? $request['settings']['fed_upl_disable_logout'] : ( $fed_admin_settings_upl['settings']['fed_upl_disable_logout'] ?? null ),
+			'fed_upl_disable_collapse_menu'     => isset( $request['settings']['fed_upl_disable_collapse_menu'] ) ? $request['settings']['fed_upl_disable_collapse_menu'] : ( $fed_admin_settings_upl['settings']['fed_upl_disable_collapse_menu'] ?? null ),
+			'fed_upl_hide_profile_header_roles' => isset( $request['settings']['fed_upl_hide_profile_header_roles'] ) && is_array( $request['settings']['fed_upl_hide_profile_header_roles'] )
+				? array_values( array_map( 'sanitize_key', array_keys( $request['settings']['fed_upl_hide_profile_header_roles'] ) ) )
+				: array(),
 		)
 	);
 

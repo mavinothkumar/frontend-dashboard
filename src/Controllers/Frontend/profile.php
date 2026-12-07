@@ -37,9 +37,17 @@ function fed_display_dashboard_profile( $menu_item ) {
 	$userRoles         = $user ? (array) $user->roles : array();
 	$primaryRole       = ! empty( $userRoles[0] ) ? ucfirst( $userRoles[0] ) : 'Member';
 	$registeredDate    = $user && ! empty( $user->user_registered ) ? date_i18n( get_option( 'date_format' ), strtotime( $user->user_registered ) ) : '';
+
+	$upl_settings        = get_option( 'fed_admin_settings_upl', array() );
+	$hidden_header_roles = isset( $upl_settings['settings']['fed_upl_hide_profile_header_roles'] ) && is_array( $upl_settings['settings']['fed_upl_hide_profile_header_roles'] )
+		? $upl_settings['settings']['fed_upl_hide_profile_header_roles']
+		: array();
+	$show_profile_header = empty( array_intersect( $userRoles, $hidden_header_roles ) );
+	$show_profile_header = apply_filters( 'fed_show_profile_identity_header', $show_profile_header, $user, $menu_item );
 	?>
 	<div class="fed_dashboard_item space-y-6">
 
+		<?php if ( $show_profile_header ) : ?>
 		<!-- Profile Identity Header -->
 		<div class="rounded-2xl p-4 sm:p-7 border shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 transition-colors w-full box-border"
 			style="background-color: var(--fed-body-bg, #F8FAFC); border-color: var(--fed-border, #E2E8F0);">
@@ -83,6 +91,7 @@ function fed_display_dashboard_profile( $menu_item ) {
 				</div>
 			<?php endif; ?>
 		</div>
+		<?php endif; ?>
 
 		<div>
 			<?php

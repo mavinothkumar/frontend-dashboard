@@ -12,8 +12,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! function_exists( 'fed_get_status_menu' ) ) {
 	/**
 	 * Render System Status and Health Dashboard.
+	 *
+	 * @param string $initial_tab    Optional initial tab slug to activate on load.
+	 * @param bool   $embed_in_shell Whether rendered inside the ToolsController navigation shell.
 	 */
-	function fed_get_status_menu() {
+	function fed_get_status_menu( $initial_tab = '', $embed_in_shell = false ) {
 		global $wp_version, $wpdb;
 
 		// ----------------------------------------------------
@@ -472,7 +475,9 @@ if ( ! function_exists( 'fed_get_status_menu' ) ) {
 			}
 		</style>
 
-		<div class="bc_fed fed-admin-wrap w-full max-w-none px-4 sm:px-8 py-6 sm:py-8 font-sans text-slate-800" data-nonce="<?php echo esc_attr( wp_create_nonce( 'fed_nonce' ) ); ?>" data-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
+		$wrap_padding = $embed_in_shell ? 'px-4 sm:px-8 pb-6 sm:pb-8 pt-0' : 'px-4 sm:px-8 py-6 sm:py-8';
+		?>
+		<div class="bc_fed fed-admin-wrap w-full max-w-none <?php echo esc_attr( $wrap_padding ); ?> font-sans text-slate-800" data-nonce="<?php echo esc_attr( wp_create_nonce( 'fed_nonce' ) ); ?>" data-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-initial-tab="<?php echo esc_attr( $initial_tab ); ?>">
 			<?php echo fed_loader(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
 			<!-- Toast Notification Element -->
@@ -481,6 +486,7 @@ if ( ! function_exists( 'fed_get_status_menu' ) ) {
 				<span id="fed_toast_message" class="text-xs font-semibold tracking-wide">Operation completed successfully.</span>
 			</div>
 
+			<?php if ( ! $embed_in_shell ) : ?>
 			<!-- Master Header -->
 			<div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-slate-200/90 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
 				<div class="flex items-center gap-4">
@@ -547,6 +553,7 @@ if ( ! function_exists( 'fed_get_status_menu' ) ) {
 					<span><?php esc_html_e( 'Seeder', 'frontend-dashboard' ); ?></span>
 				</a>
 			</div>
+			<?php endif; ?>
 
 			<!-- Tab 1: System Health & Diagnostics -->
 			<div class="fed-status-pane block space-y-6" id="pane_system_health" data-pane="system_health">
@@ -1993,19 +2000,21 @@ if ( ! function_exists( 'fed_get_status_menu' ) ) {
 					}
 				});
 
+				var initialTab = $wrap.data('initial-tab') || '';
 				var hash = window.location.hash ? window.location.hash.replace('#', '') : '';
-				if (hash) {
-					if ($('#pane_' + hash).length) {
-						switchTab(hash);
-					} else if (hash === 'database_tables' || hash === 'plugin_options') {
+				var targetTab = hash || initialTab;
+				if (targetTab) {
+					if ($('#pane_' + targetTab).length) {
+						switchTab(targetTab);
+					} else if (targetTab === 'database_tables' || targetTab === 'plugin_options') {
 						switchTab('database');
-						switchSubTab(hash);
-					} else if (hash === 'activity_db_log' || hash === 'activity_file_log') {
+						switchSubTab(targetTab);
+					} else if (targetTab === 'activity_db_log' || targetTab === 'activity_file_log') {
 						switchTab('activity_log');
-						switchSubTab(hash);
-					} else if (hash === 'cron_jobs') {
+						switchSubTab(targetTab);
+					} else if (targetTab === 'cron_jobs') {
 						switchTab('scheduled_crons');
-					} else if (hash === 'file_logs') {
+					} else if (targetTab === 'file_logs') {
 						switchTab('activity_log');
 						switchSubTab('activity_file_log');
 					}
