@@ -474,7 +474,7 @@ if ( ! function_exists( 'fed_get_status_menu' ) ) {
 				display: flex !important;
 			}
 		</style>
-
+		<?php
 		$wrap_padding = $embed_in_shell ? 'px-4 sm:px-8 pb-6 sm:pb-8 pt-0' : 'px-4 sm:px-8 py-6 sm:py-8';
 		?>
 		<div class="bc_fed fed-admin-wrap w-full max-w-none <?php echo esc_attr( $wrap_padding ); ?> font-sans text-slate-800" data-nonce="<?php echo esc_attr( wp_create_nonce( 'fed_nonce' ) ); ?>" data-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-initial-tab="<?php echo esc_attr( $initial_tab ); ?>">
