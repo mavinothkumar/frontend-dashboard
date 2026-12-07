@@ -28,8 +28,12 @@ class ToolsController {
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$active_tool = isset( $_GET['tool'] ) ? sanitize_key( wp_unslash( $_GET['tool'] ) ) : '';
-		$metrics     = $this->get_summary_metrics();
-		$tools       = $this->get_tools( $metrics );
+		if ( 'database' === $active_tool ) {
+			$active_tool = 'database_tables';
+		}
+
+		$metrics = $this->get_summary_metrics();
+		$tools   = $this->get_tools( $metrics );
 
 		if ( empty( $active_tool ) || 'hub' === $active_tool || ! isset( $tools[ $active_tool ] ) ) {
 			include BC_FED_PLUGIN_DIR . '/templates/admin/tools/hub.php';
@@ -55,17 +59,18 @@ class ToolsController {
 			'system_health'   => array(
 				'slug'        => 'system_health',
 				'title'       => __( 'System & Health', 'frontend-dashboard' ),
-				'description' => __( 'Inspect PHP/WordPress environment limits, SSL status, writable directories, core modules, and active add-ons.', 'frontend-dashboard' ),
+				'description' => __( 'Inspect PHP and WordPress runtime limits, SSL status, writable directories, extensions, and active add-ons.', 'frontend-dashboard' ),
 				'icon'        => 'fas fa-stethoscope',
 				'accent'      => 'indigo',
 				'category'    => __( 'Diagnostics', 'frontend-dashboard' ),
 				'badge'       => sprintf( 'PHP %s', $metrics['php_version'] ),
+				'highlights'  => array( __( 'Environment', 'frontend-dashboard' ), __( 'Extensions', 'frontend-dashboard' ), __( 'Modules', 'frontend-dashboard' ) ),
 				'callback'    => array( $this, 'render_legacy_status_tab' ),
 			),
-			'database'        => array(
-				'slug'        => 'database',
-				'title'       => __( 'Database & Options', 'frontend-dashboard' ),
-				'description' => __( 'Inspect plugin database tables, repair missing schemas, optimize tables, and manage fed_* options.', 'frontend-dashboard' ),
+			'database_tables' => array(
+				'slug'        => 'database_tables',
+				'title'       => __( 'Database Tables', 'frontend-dashboard' ),
+				'description' => __( 'Inspect plugin table health, row counts, and sizes; repair missing schemas, optimize, truncate, or drop tables.', 'frontend-dashboard' ),
 				'icon'        => 'fas fa-database',
 				'accent'      => 'emerald',
 				'category'    => __( 'Database', 'frontend-dashboard' ),
@@ -75,12 +80,28 @@ class ToolsController {
 					(int) $metrics['tables_installed'],
 					(int) $metrics['tables_total']
 				),
+				'highlights'  => array( __( 'Schema Check', 'frontend-dashboard' ), __( 'Optimize', 'frontend-dashboard' ), __( 'Repair', 'frontend-dashboard' ) ),
+				'callback'    => array( $this, 'render_legacy_status_tab' ),
+			),
+			'plugin_options'  => array(
+				'slug'        => 'plugin_options',
+				'title'       => __( 'Options Store', 'frontend-dashboard' ),
+				'description' => __( 'Browse stored fed_* WordPress options, inspect serialized payloads, check autoload status, and clean stale keys.', 'frontend-dashboard' ),
+				'icon'        => 'fas fa-sliders-h',
+				'accent'      => 'teal',
+				'category'    => __( 'Database', 'frontend-dashboard' ),
+				'badge'       => sprintf(
+					/* translators: %d: Number of plugin options */
+					__( '%d Options', 'frontend-dashboard' ),
+					(int) $metrics['options_count']
+				),
+				'highlights'  => array( __( 'fed_* Keys', 'frontend-dashboard' ), __( 'Autoload', 'frontend-dashboard' ), __( 'Cleanup', 'frontend-dashboard' ) ),
 				'callback'    => array( $this, 'render_legacy_status_tab' ),
 			),
 			'scheduled_crons' => array(
 				'slug'        => 'scheduled_crons',
 				'title'       => __( 'Scheduled Crons', 'frontend-dashboard' ),
-				'description' => __( 'Monitor WordPress and Frontend Dashboard cron schedules, intervals, next run times, and trigger manual runs.', 'frontend-dashboard' ),
+				'description' => __( 'Monitor WordPress and Frontend Dashboard cron schedules, recurrence intervals, next run times, and trigger manual runs.', 'frontend-dashboard' ),
 				'icon'        => 'fas fa-clock',
 				'accent'      => 'amber',
 				'category'    => __( 'Automation', 'frontend-dashboard' ),
@@ -89,16 +110,18 @@ class ToolsController {
 					__( '%d Jobs', 'frontend-dashboard' ),
 					(int) $metrics['cron_count']
 				),
+				'highlights'  => array( __( 'WP-Cron', 'frontend-dashboard' ), __( 'Intervals', 'frontend-dashboard' ), __( 'Run Now', 'frontend-dashboard' ) ),
 				'callback'    => array( $this, 'render_legacy_status_tab' ),
 			),
 			'activity_log'    => array(
 				'slug'        => 'activity_log',
 				'title'       => __( 'Activity & Error Logs', 'frontend-dashboard' ),
-				'description' => __( 'Review recorded dashboard activity events, audit logs, and inspect or clear the plugin log file.', 'frontend-dashboard' ),
+				'description' => __( 'Review recorded dashboard activity events, audit trail entries, and inspect or clear the plugin log file.', 'frontend-dashboard' ),
 				'icon'        => 'fas fa-terminal',
 				'accent'      => 'sky',
 				'category'    => __( 'Logs', 'frontend-dashboard' ),
 				'badge'       => $metrics['log_size'],
+				'highlights'  => array( __( 'Audit Trail', 'frontend-dashboard' ), __( 'File Log', 'frontend-dashboard' ), __( 'Clear', 'frontend-dashboard' ) ),
 				'callback'    => array( $this, 'render_legacy_status_tab' ),
 			),
 			'seeder'          => array(
@@ -109,6 +132,7 @@ class ToolsController {
 				'accent'      => 'purple',
 				'category'    => __( 'Setup', 'frontend-dashboard' ),
 				'badge'       => __( 'Utilities', 'frontend-dashboard' ),
+				'highlights'  => array( __( 'Pages', 'frontend-dashboard' ), __( 'Menus', 'frontend-dashboard' ), __( 'Sample Data', 'frontend-dashboard' ) ),
 				'callback'    => array( $this, 'render_legacy_status_tab' ),
 			),
 		);
