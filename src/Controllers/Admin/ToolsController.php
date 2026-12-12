@@ -7,6 +7,8 @@
 
 namespace FED\Controllers\Admin;
 
+use FED\Services\Diagnostics\DatabaseInspector;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -70,7 +72,7 @@ class ToolsController {
 			'database_tables' => array(
 				'slug'        => 'database_tables',
 				'title'       => __( 'Database Tables', 'frontend-dashboard' ),
-				'description' => __( 'Inspect plugin table health, row counts, and sizes; repair missing schemas, optimize, truncate, or drop tables.', 'frontend-dashboard' ),
+				'description' => __( 'Inspect plugin table health, schema drift, row counts, and sizes; repair missing schemas, optimize, truncate, or drop tables.', 'frontend-dashboard' ),
 				'icon'        => 'fas fa-database',
 				'accent'      => 'emerald',
 				'category'    => __( 'Database', 'frontend-dashboard' ),
@@ -80,8 +82,8 @@ class ToolsController {
 					(int) $metrics['tables_installed'],
 					(int) $metrics['tables_total']
 				),
-				'highlights'  => array( __( 'Schema Check', 'frontend-dashboard' ), __( 'Optimize', 'frontend-dashboard' ), __( 'Repair', 'frontend-dashboard' ) ),
-				'callback'    => array( $this, 'render_legacy_status_tab' ),
+				'highlights'  => array( __( 'Schema Drift', 'frontend-dashboard' ), __( 'Create / Repair', 'frontend-dashboard' ), __( 'Truncate / Drop', 'frontend-dashboard' ) ),
+				'callback'    => array( $this, 'render_database_tables' ),
 			),
 			'plugin_options'  => array(
 				'slug'        => 'plugin_options',
@@ -149,6 +151,15 @@ class ToolsController {
 	}
 
 	/**
+	 * Render the Database Tables Inspector view.
+	 */
+	public function render_database_tables(): void {
+		$inspector  = new DatabaseInspector();
+		$inspection = $inspector->inspect();
+		include BC_FED_PLUGIN_DIR . '/templates/admin/tools/database-tables.php';
+	}
+
+	/**
 	 * Render a core tool tab using the legacy status view embedded inside the navigation shell.
 	 *
 	 * @param array $tool Current tool definition.
@@ -168,20 +179,11 @@ class ToolsController {
 	public function get_summary_metrics(): array {
 		global $wpdb, $wp_version;
 
-		$expected_tables = array(
-			$wpdb->prefix . BC_FED_TABLE_USER_PROFILE,
-			$wpdb->prefix . BC_FED_TABLE_POST,
-			$wpdb->prefix . BC_FED_TABLE_MENU,
-			$wpdb->prefix . BC_FED_TABLE_MENU_META,
-			$wpdb->prefix . BC_FED_TABLE_PAYMENT,
-			$wpdb->prefix . BC_FED_TABLE_PAYMENT_ITEMS,
-			$wpdb->prefix . ( defined( 'BC_FED_TABLE_ACTIVITY_LOG' ) ? BC_FED_TABLE_ACTIVITY_LOG : 'fed_activity_log' ),
-		);
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$existing_tables = $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'fed' ) . '%' ) );
-		$existing_tables = is_array( $existing_tables ) ? $existing_tables : array();
-		$all_tables      = array_unique( array_merge( $expected_tables, $existing_tables ) );
+		$inspector        = new DatabaseInspector();
+		$db_inspection    = $inspector->inspect();
+		$db_summary       = $db_inspection['summary'];
+		$tables_installed = (int) ( $db_summary['installed'] ?? 0 ) + (int) ( $db_summary['drift'] ?? 0 );
+		$tables_total     = (int) ( $db_summary['total'] ?? 0 );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$options_count = (int) $wpdb->get_var(
@@ -209,8 +211,8 @@ class ToolsController {
 		return array(
 			'php_version'      => PHP_VERSION,
 			'wp_version'       => $wp_version,
-			'tables_installed' => count( $existing_tables ),
-			'tables_total'     => count( $all_tables ),
+			'tables_installed' => $tables_installed,
+			'tables_total'     => $tables_total,
 			'options_count'    => $options_count,
 			'cron_count'       => $cron_count,
 			'log_size'         => $log_size,

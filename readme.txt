@@ -5,7 +5,7 @@ Donate link: https://www.paypal.com/paypalme2/buffercode
 Requires at least: 6.1
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 3.10.0
+Stable tag: 3.10.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -149,6 +149,11 @@ For more documentation and FAQs, visit [https://faq.frontenddashboard.com](https
 
 
 == Changelog ==
+
+= 3.10.1 (2026-12-12) =
+* Feature: Database Tools — Tables Inspector: Extracted database table diagnostics into `FED\Services\Diagnostics\DatabaseInspector` and `templates/admin/tools/database-tables.php`.
+* Feature: Schema Drift & Status Detection: Compares live `SHOW COLUMNS` against canonical Core and add-on table schemas (via `fed_tools_database_tables` filter) to report Installed, Missing, or Schema Drift states with missing column details.
+* Feature: Rich Table Metadata & Per-Table Operations: Displays Source, Group, Description, Row Count, and Size (KB) with filters, plus per-table Create/Repair (`dbDelta`), Clear Data (`TRUNCATE`), and Drop (`DROP TABLE`) actions protected by confirmation modals, `manage_options`, and `fed_nonce`.
 
 = 3.10.0 (2026-12-07) =
 * Feature: Tools Hub Landing Page & Navigation Shell: Refactored the Tools & Maintenance area into a clean card-grid Tools Hub (`FED\Controllers\Admin\ToolsController`) with live telemetry pills, quick-switcher navigation shell, and `fed_tools_registry` extensibility hook for add-ons, while keeping all existing System Health, Database, Cron, Logs, and Seeder features intact.

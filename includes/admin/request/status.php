@@ -19,6 +19,9 @@ add_action( 'wp_ajax_fed_status_clear_log', 'fed_status_clear_log' );
 add_action( 'wp_ajax_fed_status_run_cron', 'fed_status_run_cron' );
 add_action( 'wp_ajax_fed_tools_purge_all', 'fed_tools_purge_all' );
 add_action( 'wp_ajax_fed_tools_clear_activity_log', 'fed_tools_clear_activity_log' );
+add_action( 'wp_ajax_fed_tools_repair_table', 'fed_tools_repair_table' );
+add_action( 'wp_ajax_fed_tools_truncate_table', 'fed_tools_truncate_table' );
+add_action( 'wp_ajax_fed_tools_drop_table', 'fed_tools_drop_table' );
 
 add_action( 'wp_ajax_nopriv_fed_status_delete_table', 'fed_block_the_action' );
 add_action( 'wp_ajax_nopriv_fed_status_empty_table', 'fed_block_the_action' );
@@ -30,6 +33,96 @@ add_action( 'wp_ajax_nopriv_fed_status_clear_log', 'fed_block_the_action' );
 add_action( 'wp_ajax_nopriv_fed_status_run_cron', 'fed_block_the_action' );
 add_action( 'wp_ajax_nopriv_fed_tools_purge_all', 'fed_block_the_action' );
 add_action( 'wp_ajax_nopriv_fed_tools_clear_activity_log', 'fed_block_the_action' );
+add_action( 'wp_ajax_nopriv_fed_tools_repair_table', 'fed_block_the_action' );
+add_action( 'wp_ajax_nopriv_fed_tools_truncate_table', 'fed_block_the_action' );
+add_action( 'wp_ajax_nopriv_fed_tools_drop_table', 'fed_block_the_action' );
+
+/**
+ * AJAX Handler: Create or Repair a specific table (or all tables) via DatabaseInspector.
+ */
+function fed_tools_repair_table() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Permission denied. Administrator access required.', 'frontend-dashboard' ) ), 403 );
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$nonce = isset( $_POST['fed_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['fed_nonce'] ) ) : '';
+	if ( ! wp_verify_nonce( $nonce, 'fed_nonce' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Invalid security token.', 'frontend-dashboard' ) ), 403 );
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$table_name = isset( $_POST['table_name'] ) ? sanitize_key( wp_unslash( $_POST['table_name'] ) ) : '';
+	if ( empty( $table_name ) ) {
+		wp_send_json_error( array( 'message' => __( 'Table name parameter is missing.', 'frontend-dashboard' ) ), 400 );
+	}
+
+	$inspector = new \FED\Services\Diagnostics\DatabaseInspector();
+	$result    = $inspector->repair_table( $table_name );
+
+	if ( ! empty( $result['success'] ) ) {
+		wp_send_json_success( $result );
+	}
+	wp_send_json_error( $result, 400 );
+}
+
+/**
+ * AJAX Handler: Clear / Truncate a specific fed* table via DatabaseInspector.
+ */
+function fed_tools_truncate_table() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Permission denied. Administrator access required.', 'frontend-dashboard' ) ), 403 );
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$nonce = isset( $_POST['fed_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['fed_nonce'] ) ) : '';
+	if ( ! wp_verify_nonce( $nonce, 'fed_nonce' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Invalid security token.', 'frontend-dashboard' ) ), 403 );
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$table_name = isset( $_POST['table_name'] ) ? sanitize_key( wp_unslash( $_POST['table_name'] ) ) : '';
+	if ( empty( $table_name ) ) {
+		wp_send_json_error( array( 'message' => __( 'Table name parameter is missing.', 'frontend-dashboard' ) ), 400 );
+	}
+
+	$inspector = new \FED\Services\Diagnostics\DatabaseInspector();
+	$result    = $inspector->truncate_table( $table_name );
+
+	if ( ! empty( $result['success'] ) ) {
+		wp_send_json_success( $result );
+	}
+	wp_send_json_error( $result, 400 );
+}
+
+/**
+ * AJAX Handler: Drop a specific fed* table via DatabaseInspector.
+ */
+function fed_tools_drop_table() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Permission denied. Administrator access required.', 'frontend-dashboard' ) ), 403 );
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$nonce = isset( $_POST['fed_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['fed_nonce'] ) ) : '';
+	if ( ! wp_verify_nonce( $nonce, 'fed_nonce' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Invalid security token.', 'frontend-dashboard' ) ), 403 );
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$table_name = isset( $_POST['table_name'] ) ? sanitize_key( wp_unslash( $_POST['table_name'] ) ) : '';
+	if ( empty( $table_name ) ) {
+		wp_send_json_error( array( 'message' => __( 'Table name parameter is missing.', 'frontend-dashboard' ) ), 400 );
+	}
+
+	$inspector = new \FED\Services\Diagnostics\DatabaseInspector();
+	$result    = $inspector->drop_table( $table_name );
+
+	if ( ! empty( $result['success'] ) ) {
+		wp_send_json_success( $result );
+	}
+	wp_send_json_error( $result, 400 );
+}
 
 /**
  * Drop Database Table.
